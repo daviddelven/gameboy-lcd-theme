@@ -1,0 +1,26 @@
+{
+  "name": "gameboy-lcd-theme",
+  "displayName": "Game Boy LCD Theme",
+  "description": "Retro 90s handheld inspired theme. 4-shade Game Boy LCD palette with VT323 pixel font aesthetic.",
+  "version": "1.0.0",
+  "publisher": "daviddelven",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daviddelven/gameboy-lcd-theme"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Game Boy LCD",
+        "uiTheme": "vs",
+        "path": "./themes/gameboy-lcd-color-theme.json"
+      }
+    ]
+  }
+}

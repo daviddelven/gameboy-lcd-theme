@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Boy LCD Theme</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Game Boy LCD Palette */
+      --gb-lightest: #CADC9F;  /* Editor background - pea soup green */
+      --gb-light: #9bbc0f;     /* Selections & borders */
+      --gb-mid: #8bac0f;       /* Comments & line numbers */
+      --gb-dark: #306230;       /* Keywords & strings */
+      --gb-darkest: #0f380f;   /* Default text & cursors */
+
+      --bg-editor: #CADC9F;
+      --bg-sidebar: #C0D48F;
+      --bg-activity: #A8C07F;
+      --bg-terminal: #D4DEB3;
+
+      --text-primary: #0f380f;
+      --text-secondary: #306230;
+      --text-dim: #306230;
+      --border: #8bac0f;
+      --border-strong: #306230;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'VT323', monospace;
+      background: #1a1a1a;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      display: flex;
+      height: calc(100vh - 40px);
+      background: var(--bg-editor);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 
+        0 4px 24px rgba(0,0,0,0.5),
+        inset 0 0 60px rgba(139, 172, 15, 0.1);
+    }
+
+    /* Activity Bar */
+    .activity-bar {
+      width: 48px;
+      background: var(--gb-light);
+      border-right: 2px solid var(--gb-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 16px;
+    }
+
+    .activity-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--gb-mid);
+      border-radius: 2px;
+    }
+
+    .activity-icon.active {
+      background: var(--gb-darkest);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 2px solid var(--gb-mid);
+      padding: 12px;
+    }
+
+    .sidebar-title {
+      font-size: 14px;
+      color: var(--gb-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      font-size: 16px;
+      color: var(--gb-dark);
+      cursor: pointer;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(15, 56, 15, 0.1);
+    }
+
+    .sidebar-item.active {
+      background: var(--gb-light);
+      color: var(--gb-darkest);
+      font-weight: 600;
+    }
+
+    .sidebar-item .icon {
+      width: 16px;
+      height: 16px;
+      background: var(--gb-mid);
+      border-radius: 2px;
+    }
+
+    /* Editor */
+    .editor-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--gb-light);
+      border-bottom: 2px solid var(--gb-mid);
+    }
+
+    .tab {
+      padding: 8px 16px;
+      font-size: 16px;
+      color: var(--gb-dark);
+      border-right: 1px solid var(--gb-mid);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab.active {
+      background: var(--bg-editor);
+      color: var(--gb-darkest);
+      border-top: 3px solid var(--gb-darkest);
+      font-weight: 600;
+    }
+
+    .tab .close {
+      font-size: 18px;
+      opacity: 0.5;
+    }
+
+    .editor-content {
+      flex: 1;
+      padding: 16px;
+      font-size: 18px;
+      line-height: 1.4;
+      overflow: auto;
+    }
+
+    /* Syntax - Game Boy LCD mapping */
+    .keyword { 
+      color: var(--gb-darkest); 
+      font-weight: 700; 
+    }
+    .string { color: var(--gb-dark); }
+    .number { color: var(--gb-dark); }
+    .comment { color: var(--gb-mid); font-style: italic; }
+    .function { color: var(--gb-darkest); }
+    .type { color: var(--gb-darkest); font-weight: 700; }
+    .variable { color: var(--gb-darkest); }
+    .operator { color: var(--gb-dark); }
+    .punctuation { color: var(--gb-mid); }
+    .tag { color: var(--gb-darkest); font-weight: 700; }
+    .attribute { color: var(--gb-dark); }
+    .decorator { color: var(--gb-dark); }
+    .property { color: var(--gb-dark); }
+    .builtin { color: var(--gb-darkest); }
+
+    .line { display: flex; }
+    .line:hover {
+      background: rgba(139, 172, 15, 0.15);
+    }
+    .line-number {
+      width: 40px;
+      color: var(--gb-mid);
+      text-align: right;
+      padding-right: 16px;
+      user-select: none;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .line-content { flex: 1; }
+
+    /* Cursor - darkest GB color */
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 18px;
+      background: var(--gb-darkest);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Status Bar */
+    .status-bar {
+      background: var(--gb-light);
+      border-top: 2px solid var(--gb-mid);
+      padding: 4px 12px;
+      font-size: 14px;
+      color: var(--gb-dark);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-left, .status-right {
+      display: flex;
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-item::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--gb-dark);
+    }
+
+    /* Legend */
+    .legend {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #0f380f;
+      padding: 20px;
+      border-radius: 8px;
+      color: #CADC9F;
+      font-size: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      border: 2px solid #8bac0f;
+    }
+
+    .legend h3 {
+      margin-bottom: 16px;
+      color: #9bbc0f;
+      font-family: 'VT323', monospace;
+      letter-spacing: 1px;
+      font-size: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      border: 1px solid #306230;
+    }
+
+    /* Title */
+    .title {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #9bbc0f;
+      font-family: 'VT323', monospace;
+    }
+    
+    .title h1 {
+      font-size: 24px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    
+    .title p {
+      font-size: 14px;
+      color: #8bac0f;
+      margin-top: 4px;
+    }
+
+    /* Info */
+    .info {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f380f;
+      padding: 16px 20px;
+      border-radius: 8px;
+      color: #CADC9F;
+      font-size: 14px;
+      border: 2px solid #8bac0f;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">
+    <h1>Game Boy LCD</h1>
+    <p>Retro 90s handheld aesthetic</p>
+  </div>
+
+  <div class="container">
+    <div class="activity-bar">
+      <div class="activity-icon active"></div>
+      <div class="activity-icon"></div>
+      <div class="activity-icon"></div>
+      <div class="activity-icon"></div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sidebar-title">Explorer</div>
+      <div class="sidebar-item active">
+        <div class="icon"></div>
+        <span>src/</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div>
+        <span>components/</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div>
+        <span>utils/</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div>
+        <span>services/</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="icon"></div>
+        <span>models/</span>
+      </div>
+    </div>
+
+    <div class="editor-area">
+      <div class="tabs">
+        <div class="tab active">
+          <span>app.ts</span>
+          <span class="close">×</span>
+        </div>
+        <div class="tab">
+          <span>utils.ts</span>
+          <span class="close">×</span>
+        </div>
+        <div class="tab">
+          <span>config.json</span>
+          <span class="close">×</span>
+        </div>
+      </div>
+
+      <div class="editor-content">
+        <div class="line">
+          <span class="line-number">1</span>
+          <span class="line-content"><span class="keyword">import</span> { <span class="type">Component</span>, <span class="builtin">OnInit</span> } <span class="keyword">from</span> <span class="string">'@angular/core'</span><span class="punctuation">;</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">2</span>
+          <span class="line-content"><span class="keyword">import</span> { <span class="type">HttpClient</span> } <span class="keyword">from</span> <span class="string">'@angular/common/http'</span><span class="punctuation">;</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">3</span>
+          <span class="line-content"></span>
+        </div>
+        <div class="line">
+          <span class="line-number">4</span>
+          <span class="line-content"><span class="decorator">@Component</span>({</span>
+        </div>
+        <div class="line">
+          <span class="line-number">5</span>
+          <span class="line-content">  <span class="attribute">selector</span>: <span class="string">'app-root'</span><span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">6</span>
+          <span class="line-content">  <span class="attribute">templateUrl</span>: <span class="string">'./app.component.html'</span><span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">7</span>
+          <span class="line-content">  <span class="attribute">styleUrls</span>: [<span class="string">'./app.component.css'</span>]<span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">8</span>
+          <span class="line-content">  <span class="attribute">encapsulation</span>: <span class="type">ViewEncapsulation</span>.<span class="property">None</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">9</span>
+          <span class="line-content">})</span>
+        </div>
+        <div class="line">
+          <span class="line-number">10</span>
+          <span class="line-content"><span class="keyword">export</span> <span class="keyword">class</span> <span class="type">AppComponent</span> <span class="keyword">implements</span> <span class="type">OnInit</span> <span class="punctuation">{</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">11</span>
+          <span class="line-content"></span>
+        </div>
+        <div class="line">
+          <span class="line-number">12</span>
+          <span class="line-content"><span class="comment">// Initialize alien technology</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">13</span>
+          <span class="line-content">  <span class="keyword">private</span> <span class="variable">config</span>: <span class="type">AppConfig</span> <span class="operator">=</span> <span class="punctuation">{</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">14</span>
+          <span class="line-content">    <span class="property">apiUrl</span>: <span class="string">'https://api.alien.io/v2'</span><span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">15</span>
+          <span class="line-content">    <span class="property">version</span>: <span class="number">2.718</span><span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">16</span>
+          <span class="line-content">    <span class="property">timeout</span>: <span class="number">5000</span><span class="punctuation">,</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">17</span>
+          <span class="line-content">    <span class="property">maxRetries</span>: <span class="number">3</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">18</span>
+          <span class="line-content">  <span class="punctuation">}</span><span class="punctuation">;</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">19</span>
+          <span class="line-content"></span>
+        </div>
+        <div class="line">
+          <span class="line-number">20</span>
+          <span class="line-content">  <span class="function">ngOnInit</span><span class="punctuation">(</span><span class="punctuation">)</span><span class="punctuation">:</span> <span class="type">void</span> <span class="punctuation">{</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">21</span>
+          <span class="line-content">    <span class="variable">this</span>.<span class="function">initialize</span><span class="punctuation">(</span><span class="punctuation">)</span><span class="punctuation">;</span><span class="cursor"></span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">22</span>
+          <span class="line-content">  <span class="punctuation">}</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">23</span>
+          <span class="line-content"></span>
+        </div>
+        <div class="line">
+          <span class="line-number">24</span>
+          <span class="line-content">  <span class="keyword">private</span> <span class="function">initialize</span><span class="punctuation">(</span><span class="punctuation">)</span><span class="punctuation">:</span> <span class="type">void</span> <span class="punctuation">{</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">25</span>
+          <span class="line-content">    <span class="variable">console</span>.<span class="function">log</span><span class="punctuation">(</span><span class="string">'🛸 System online'</span><span class="punctuation">)</span><span class="punctuation">;</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">26</span>
+          <span class="line-content">  <span class="punctuation">}</span></span>
+        </div>
+        <div class="line">
+          <span class="line-number">27</span>
+          <span class="line-content"><span class="punctuation">}</span></span>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-left">
+          <span class="status-item">main*</span>
+          <span class="status-item">0 errors</span>
+          <span class="status-item">TypeScript</span>
+        </div>
+        <div class="status-right">
+          <span class="status-item">Ln 21, Col 16</span>
+          <span class="status-item">UTF-8</span>
+          <span class="status-item">Spaces: 2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h3>Game Boy LCD</h3>
+    <div class="legend-item">
+      <div class="legend-color" style="background: #CADC9F;"></div>
+      <span>Editor BG</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: #0f380f;"></div>
+      <span>Keywords / Text</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: #306230;"></div>
+      <span>Strings</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: #8bac0f;"></div>
+      <span>Comments</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: #9bbc0f;"></div>
+      <span>Selections</span>
+    </div>
+  </div>
+
+  <div class="info">
+    <strong>Game Boy LCD Theme</strong> — Authentic 4-shade palette from the classic handheld. 
+    Font: VT323 (pixelated, retro). Darkest green (#0f380f) for text, pea soup (#CADC9F) for background.
+  </div>
+</body>
+</html>
